@@ -103,7 +103,7 @@ jobs:
               echo "Don't download \`Rasp.zip\` in a browser. Apple hasn't checked this version, so macOS won't open that copy."
             fi
             echo
-            echo "To check that GitHub built this app from the code here, with nothing added:"
+            echo "To check that GitHub built this app from the code here, and that nobody has changed it since:"
             echo
             echo '```'
             echo "curl -fsSLO https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/Rasp.zip"
