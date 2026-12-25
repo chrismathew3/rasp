@@ -8,6 +8,10 @@ It needs no account or API key. Dictation works with the Wi-Fi off once the spee
 
 If you use Wispr Flow, [one click](#moving-in-from-wispr-flow) brings your history over.
 
+![Notes from a call about a workshop lease. The lines that were typed are bright, and Claude's are grey. One of Claude's lines is pointed at, and the sentence it came from is lit up in the transcript beside it, at 15:09.](docs/pictures/notes.png)
+
+There's a short film of it at [rasp.chrischackomathew.com](https://rasp.chrischackomathew.com).
+
 ## Get it
 
 It needs macOS 26 or later and a Mac with Apple silicon (M1 or later). There are three ways.
@@ -44,10 +48,6 @@ That runs the tests, puts Rasp in the same place and opens it. [Building it](#bu
 
 Whichever way you choose, Rasp opens with a short list of what it needs from you. Allow the microphone and Accessibility, wait for the speech model if it has to download one, then hold `fn` and talk.
 
-![Notes from a call about a workshop lease. The lines that were typed are bright, and Claude's are grey. One of Claude's lines is pointed at, and the sentence it came from is lit up in the transcript beside it, at 15:09.](docs/pictures/notes.png)
-
-There's a short film of it at [rasp.chrischackomathew.com](https://rasp.chrischackomathew.com).
-
 ## Dictation
 
 | Do this | And it |
@@ -57,7 +57,7 @@ There's a short film of it at [rasp.chrischackomathew.com](https://rasp.chrischa
 | `esc` | cancels, with Undo |
 | `⌃⌘V` | pastes the last dictation again |
 
-The pill is the small button at the bottom of your screen.
+The pill is the small button at the bottom of your screen. `fn` is the only key Rasp answers to, so if your keyboard doesn't have one, click the pill to start and to finish.
 
 ![A list of past dictations, each with the time and the app it was typed into.](docs/pictures/dictations.png)
 
@@ -69,7 +69,9 @@ The transcript keeps what you said apart from what came from the other side. On 
 
 ![The Today screen. The next meeting starts in 12 minutes, with a button to join and record it, and the rest of the week below.](docs/pictures/today.png)
 
-Recordings are saved to disk while people talk and deleted after 7 days, unless you choose otherwise. Tell people when you record them. In many places it's the law.
+Recordings are saved to disk while people talk and deleted after 7 days, unless you choose otherwise. Ask everyone before you record. In many places the law says you have to.
+
+Call notes haven't been tested on a real call yet, only on made-up meetings.
 
 ## Which AI
 
@@ -91,7 +93,7 @@ Parakeet is NVIDIA's [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parake
 
 ## Moving in from Wispr Flow
 
-One click brings over the dictations, meetings, words and settings that Wispr Flow keeps on your Mac. Rasp only reads them. Nothing in Wispr Flow changes.
+One click brings over the dictations, meetings, transcripts and words that Wispr Flow keeps on your Mac, and five of its settings: sounds, the pill, meeting prompts, opening at login and writing style. Rasp only reads them. Nothing in Wispr Flow changes.
 
 ## Your own database
 

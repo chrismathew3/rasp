@@ -52,7 +52,7 @@ Never use sudo. Never turn off a macOS security setting, and never tell the pers
 | Sound from calls | For the other side of a call. Only for meetings |
 | Calendar | To show the next meeting. Only for meetings |
 
-Then have them click in any text field, hold `fn`, say something and let go.
+Then have them click in any text field, hold `fn`, say something and let go. If their keyboard has no `fn` key, they click the pill, the small button at the bottom of the screen, to start and to finish.
 
 ## Check
 
@@ -78,7 +78,7 @@ With a cloud AI, the words go to that company. The sound never does. The person 
 
 ## Move in from Wispr Flow
 
-If Wispr Flow is on the Mac, Rasp's Today screen and the bottom of its Settings have a "Bring it across" button. It copies the dictations, meetings, words and settings, and changes nothing in Wispr Flow. Afterwards the person should quit Wispr Flow, or give it another key, because both answer `fn`.
+If Wispr Flow is on the Mac, Rasp's Today screen and the bottom of its Settings have a "Bring it across" button. It copies the dictations, meetings, transcripts, words and five settings (sounds, the pill, meeting prompts, opening at login and writing style), and changes nothing in Wispr Flow. Afterwards the person should quit Wispr Flow, or give it another key, because both answer `fn`.
 
 ## Connect a calendar
 

@@ -3,22 +3,27 @@ import Testing
 import PillCore
 
 @Suite struct TurnsTests {
+    /// What the turns saw. In a class of its own, because Xcode 26 won't send a bare Atomic or Mutex into a Task.
+    private final class Seen: Sendable {
+        let inside = Atomic(0), order = Mutex<[Int]>([])
+    }
+
     @Test func `one at a time, in order`() async throws {
-        let turns = Turns(), inside = Atomic(0), order = Mutex<[Int]>([])
+        let turns = Turns(), seen = Seen()
         var all: [Task<Void, any Error>] = []
         for number in 0 ..< 8 {
             all.append(Task {
                 try await turns.take {
-                    #expect(inside.add(1, ordering: .sequentiallyConsistent).newValue == 1)
+                    #expect(seen.inside.add(1, ordering: .sequentiallyConsistent).newValue == 1)
                     try await Task.sleep(for: .milliseconds(3))
-                    order.withLock { $0.append(number) }
-                    inside.subtract(1, ordering: .sequentiallyConsistent)
+                    seen.order.withLock { $0.append(number) }
+                    seen.inside.subtract(1, ordering: .sequentiallyConsistent)
                 }
             })
             try await Task.sleep(for: .milliseconds(1))
         }
         for each in all { try await each.value }
-        #expect(order.withLock(\.self) == Array(0 ..< 8))
+        #expect(seen.order.withLock(\.self) == Array(0 ..< 8))
     }
 
     @Test func `a failure is the caller's, and the next one still goes`() async throws {
