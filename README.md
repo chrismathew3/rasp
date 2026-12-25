@@ -10,6 +10,8 @@ If you use Wispr Flow, [one click](#moving-in-from-wispr-flow) brings your histo
 
 ![Notes from a call about a workshop lease. The lines that were typed are bright, and Claude's are grey. One of Claude's lines is pointed at, and the sentence it came from is lit up in the transcript beside it, at 15:09.](docs/pictures/notes.png)
 
+*A made-up meeting, with made-up notes.*
+
 There's a short film of it at [rasp.chrischackomathew.com](https://rasp.chrischackomathew.com).
 
 ## Get it
