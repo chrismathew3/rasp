@@ -1,0 +1,92 @@
+# Pushing a tag like v1.0 builds that version, tries it on clean Macs and publishes it. install.sh downloads the newest one.
+#
+# It needs no secrets. Without them the app is signed ad hoc, and Apple hasn't checked it. To sign and notarize it, add all five:
+#   DEVELOPER_ID_P12        the Developer ID Application certificate and its key, as base64
+#   DEVELOPER_ID_PASSWORD   the password that file was saved with
+#   NOTARY_KEY              an App Store Connect API key that can notarize, the .p8 file's text
+#   NOTARY_KEY_ID           its key id
+#   NOTARY_ISSUER           its issuer id
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is the app's own version
+        run: |
+          version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::The tag is $GITHUB_REF_NAME, but Info.plist says $version"; exit 1; }
+      - name: The certificate, if there is one
+        id: certificate
+        env:
+          DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          DEVELOPER_ID_PASSWORD: ${{ secrets.DEVELOPER_ID_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          if [ -z "$DEVELOPER_ID_P12" ]; then echo "No certificate, so this is signed ad hoc."; exit 0; fi
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password="$(uuidgen)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security default-keychain -s "$keychain"
+          security list-keychains -d user -s "$keychain"
+          printf '%s' "$DEVELOPER_ID_P12" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$DEVELOPER_ID_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          printf '%s' "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+          xcrun notarytool store-credentials rasp --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER"
+          rm "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP/notary.p8"
+          echo "profile=rasp" >> "$GITHUB_OUTPUT"
+      - run: ./release.sh "$PROFILE"
+        env:
+          PROFILE: ${{ steps.certificate.outputs.profile }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rasp
+          path: |
+            Rasp.zip
+            Rasp.zip.sha256
+          if-no-files-found: error
+  install:
+    needs: build
+    strategy:
+      matrix:
+        image: [macos-26, xcode-27]
+    uses: ./.github/workflows/install.yml
+    with:
+      artifact: rasp
+      image: ${{ matrix.image }}
+  publish:
+    needs: install
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rasp
+      - run: sha256sum --check Rasp.zip.sha256
+      # GitHub's own record of the commit and the workflow this was built from.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: Rasp.zip
+      - run: gh release create "$GITHUB_REF_NAME" Rasp.zip Rasp.zip.sha256 --repo "$GITHUB_REPOSITORY" --title "Rasp ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

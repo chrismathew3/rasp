@@ -1,0 +1,38 @@
+name: Something's wrong
+description: Rasp did something it shouldn't, or didn't do something it should.
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Please leave out real transcripts, names and API keys. For a security problem, see SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: If it's about dictation, give the words you said and the words that were pasted. Made-up ones are fine if they show the same problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+    validations:
+      required: true
+  - type: textarea
+    id: ready
+    attributes:
+      label: What does Rasp say is ready?
+      description: |
+        Run this in Terminal and paste what it prints. There's nothing private in it.
+        `f="$(mktemp -d)/rasp.json"; open -n -W ~/Applications/Rasp.app --args --doctor "$f"; cat "$f"`
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Rasp version or commit, macOS version, and which Mac
+      placeholder: 1.0, macOS 26.6, MacBook Air M3
+    validations:
+      required: true
+  - type: input
+    id: engines
+    attributes:
+      label: Which speech engine and which AI did you pick in Settings?

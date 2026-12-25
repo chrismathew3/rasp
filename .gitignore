@@ -1,0 +1,7 @@
+.build/
+DerivedData/
+*.app
+*.zip
+*.zip.sha256
+local.env
+.DS_Store

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>io.github.chrismathew3.rasp</string>
+  <key>CFBundleName</key><string>Rasp</string>
+  <key>CFBundleDisplayName</key><string>Rasp</string>
+  <key>CFBundleExecutable</key><string>Rasp</string>
+  <key>CFBundleIconFile</key><string>Rasp</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSMicrophoneUsageDescription</key><string>Rasp listens while you dictate and while you record a meeting. Dictation audio is deleted once it’s text. Meeting recordings stay on this Mac for as long as you choose.</string>
+  <key>NSAudioCaptureUsageDescription</key><string>Rasp records the other side of a call only while you’re recording a meeting. The sound stays on this Mac.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Rasp shows your next meetings, so it can name the notes and join the call. It never changes your calendar.</string>
+</dict></plist>

@@ -1,0 +1,48 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    # macos-26 has Xcode 26 on macOS 26. xcode-27 has Xcode 27 on macOS 27.
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [macos-26, xcode-27]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sw_vers && xcodebuild -version && swift --version
+      # Every package's tests, then the app, the same way anyone builds it, then the zip people download.
+      - run: ./release.sh
+      # The installer, against everything that can go wrong.
+      - run: ./scripts/test-install.sh Rasp.app --open
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rasp-${{ matrix.image }}
+          path: |
+            Rasp.zip
+            Rasp.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
+  # What was built with either Xcode has to work on either macOS.
+  install:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        built: [macos-26, xcode-27]
+        image: [macos-26, xcode-27]
+    uses: ./.github/workflows/install.yml
+    with:
+      artifact: rasp-${{ matrix.built }}
+      image: ${{ matrix.image }}

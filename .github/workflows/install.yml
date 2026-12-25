@@ -1,0 +1,71 @@
+# Installs a built Rasp on a Mac that has never had it, the way a person would, then checks it and takes it off again.
+# test.yml and release.yml use this.
+name: Install
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        type: string
+        required: true
+      image:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ${{ inputs.image }}
+    timeout-minutes: 20
+    env:
+      RASP_DOWNLOAD: http://127.0.0.1:8123
+      APP: Applications/Rasp.app
+    defaults:
+      run:
+        # Stops at the first thing that fails, in a pipe too.
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.artifact }}
+          path: served
+      - name: A server on this Mac, in place of GitHub
+        run: |
+          cp install.sh served/
+          nohup python3 -m http.server 8123 --bind 127.0.0.1 --directory served > "$RUNNER_TEMP/server.log" 2>&1 &
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null "$RASP_DOWNLOAD/Rasp.zip.sha256"
+      - name: The one line
+        run: curl -fsSL "$RASP_DOWNLOAD/install.sh" | bash
+      - name: What it says is ready
+        run: |
+          open -n -W ~/"$APP" --args --doctor "$RUNNER_TEMP/rasp.json"
+          cat "$RUNNER_TEMP/rasp.json"
+          [ "$(plutil -extract isOpen raw "$RUNNER_TEMP/rasp.json")" = true ]
+          [ "$(plutil -extract bundleID raw "$RUNNER_TEMP/rasp.json")" = io.github.chrismathew3.rasp ]
+          [ "$(plutil -extract version raw "$RUNNER_TEMP/rasp.json")" = "$(plutil -extract CFBundleShortVersionString raw Info.plist)" ]
+      - name: Still open after 20 seconds, without a crash
+        run: |
+          sleep 20
+          pgrep -xf "$HOME/$APP/Contents/MacOS/Rasp"
+          if ls ~/Library/Logs/DiagnosticReports/Rasp* 2>/dev/null; then exit 1; fi
+      - name: The same line again changes nothing
+        run: |
+          before="$(pgrep -xf "$HOME/$APP/Contents/MacOS/Rasp")"
+          curl -fsSL "$RASP_DOWNLOAD/install.sh" | bash | tee "$RUNNER_TEMP/again.txt"
+          grep -q "already has it" "$RUNNER_TEMP/again.txt"
+          [ "$(pgrep -xf "$HOME/$APP/Contents/MacOS/Rasp")" = "$before" ]
+      - name: Everything behind the window
+        run: mkdir "$RUNNER_TEMP/studio" && ~/"$APP/Contents/MacOS/Rasp" --studio "$RUNNER_TEMP/studio"
+      - name: Pasting
+        run: ~/"$APP/Contents/MacOS/Rasp" --clipboard x
+      - name: Removing it
+        run: |
+          curl -fsSL "$RASP_DOWNLOAD/install.sh" | bash -s -- --uninstall
+          [ ! -e ~/"$APP" ]
+          [ -d ~/"Library/Application Support/Rasp" ]
+          if pgrep -xf "$HOME/$APP/Contents/MacOS/Rasp"; then exit 1; fi
+      - name: What went wrong
+        if: failure()
+        run: head -c 20000 ~/Library/Logs/DiagnosticReports/Rasp* 2>/dev/null || echo "No crash report"
