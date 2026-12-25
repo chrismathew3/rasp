@@ -19,6 +19,8 @@ jobs:
   build:
     runs-on: xcode-27
     timeout-minutes: 90
+    outputs:
+      profile: ${{ steps.certificate.outputs.profile }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,7 +73,7 @@ jobs:
       artifact: rasp
       image: ${{ matrix.image }}
   publish:
-    needs: install
+    needs: [build, install]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -87,6 +89,21 @@ jobs:
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: Rasp.zip
-      - run: gh release create "$GITHUB_REF_NAME" Rasp.zip Rasp.zip.sha256 --repo "$GITHUB_REPOSITORY" --title "Rasp ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
+      - run: |
+          {
+            echo "To install or update, paste this into Terminal:"
+            echo
+            echo '```'
+            echo "curl -fsSL https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/install.sh | bash"
+            echo '```'
+            echo
+            echo "It needs macOS 26 or later and a Mac with Apple silicon (M1 or later)."
+            if [ -z "$PROFILE" ]; then
+              echo
+              echo "Don't download \`Rasp.zip\` in a browser. Apple hasn't checked this version, so macOS won't open that copy."
+            fi
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" Rasp.zip Rasp.zip.sha256 --repo "$GITHUB_REPOSITORY" --title "Rasp ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
+          PROFILE: ${{ needs.build.outputs.profile }}

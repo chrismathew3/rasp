@@ -1,0 +1,50 @@
+# Runs the line in the README, from the real addresses, on Macs that have never had Rasp. Start it by hand after a release.
+name: Public line
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  attestations: read
+jobs:
+  line:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [macos-26, xcode-27]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 15
+    env:
+      APP: Applications/Rasp.app
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The line in the README
+        run: |
+          grep -m1 -E '^curl -fsSL https://\S+/install\.sh \| bash$' README.md > "$RUNNER_TEMP/line"
+          cat "$RUNNER_TEMP/line"
+          bash "$RUNNER_TEMP/line"
+      - name: It opened, and it's the newest version
+        run: |
+          open -n -W ~/"$APP" --args --doctor "$RUNNER_TEMP/rasp.json"
+          cat "$RUNNER_TEMP/rasp.json"
+          [ "$(plutil -extract isOpen raw "$RUNNER_TEMP/rasp.json")" = true ]
+          [ "v$(plutil -extract version raw "$RUNNER_TEMP/rasp.json")" = "$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)" ]
+          sleep 20
+          pgrep -xf "$HOME/$APP/Contents/MacOS/Rasp"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: It was built here, from this code
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/Rasp.zip" "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/Rasp.zip"
+          gh attestation verify "$RUNNER_TEMP/Rasp.zip" --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: The line that removes it
+        run: |
+          grep -m1 -E '^curl -fsSL https://\S+/install\.sh \| bash -s -- --uninstall$' README.md > "$RUNNER_TEMP/line"
+          bash "$RUNNER_TEMP/line"
+          [ ! -e ~/"$APP" ]
