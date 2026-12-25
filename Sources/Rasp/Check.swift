@@ -337,16 +337,19 @@ final class Check: NSObject, NSApplicationDelegate {
         first.model.actions.save(Term(said: "kira", written: "Kyra"))
         check("a taught word reaches dictation", first.dictation.terms.count == 1)
 
+        let hasWispr = FileManager.default.fileExists(atPath: URL.applicationSupportDirectory.appending(path: "Wispr Flow/flow.sqlite").path)
         let clock = ContinuousClock(), began = clock.now
         first.importWispr()
         try await wait { if case .running = first.model.imports { false } else { true } }
         if case .finished(let found) = first.model.imports {
             check("Wispr import", true, "\(found) in \(clock.now - began)")
             check("it's all listed", first.model.dictations.count == found.dictations + 1 && first.model.meetings.count == found.meetings)
-        } else { check("Wispr import", first.model.imports == .nothingFound, "\(first.model.imports)") }
+        } else { check("without Wispr Flow, importing says so", !hasWispr && first.model.imports == .failed("Wispr Flow isn't on this Mac."), "\(first.model.imports)") }
+        let listed = (first.model.dictations.count, first.model.meetings.count)
         first.importWispr()
         try await wait { if case .running = first.model.imports { false } else { true } }
-        check("a second import adds nothing", first.model.imports == .finished(.init(dictations: 0, meetings: 0, words: 0)))
+        check("a second import adds nothing", (hasWispr ? first.model.imports == .finished(.init(dictations: 0, meetings: 0, words: 0)) : first.model.imports == .failed("Wispr Flow isn't on this Mac."))
+            && listed == (first.model.dictations.count, first.model.meetings.count))
 
         first.model.actions.search("zeb")
         try await wait { !first.model.hits.isEmpty }

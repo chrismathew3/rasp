@@ -81,7 +81,7 @@ Call notes haven't been tested on a real call yet, only on made-up meetings.
 | Tidying dictation | Apple Intelligence, Ollama, LM Studio | Claude, OpenAI, Gemini |
 | Notes and answers | Apple Intelligence, Ollama, LM Studio | Claude Code, Claude, OpenAI, Gemini |
 
-Speech always becomes text on your Mac. A cloud AI gets the words, never the sound.
+Speech always becomes text on your Mac. A cloud AI gets the words, never the sound. Ollama has cloud models too. If you pick one, Rasp tells you your words leave your Mac.
 
 Most dictation needs no AI at all. Rasp takes out the ums and follows plain corrections ("at 5, no, 6") by itself, so the words land straight away. If Apple Intelligence does your tidying, it's only asked about the rest. Any other AI you pick for tidying gets every dictation.
 
@@ -117,7 +117,7 @@ macOS shows an app with Accessibility every key you press. Rasp looks for `fn`, 
 Rasp goes online only when:
 
 - you press Download, to get a speech model from Hugging Face or Apple
-- you chose Claude, OpenAI, Gemini or Claude Code, which get the words they have to work on
+- you chose Claude, OpenAI, Gemini, Claude Code or one of Ollama's cloud models, which get the words they have to work on. If you ask a question about all your meetings, that's up to 12 of them in full
 - you connected a database of your own, which gets your meetings
 
 It has no account, no analytics and no check for updates. A meeting's Join button and other links open in your browser or the call's own app.
